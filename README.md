@@ -11,19 +11,38 @@ change the smallest amount of code, and run the test again. The failing test is
 the lesson.
 
 The track uses plain `javac` and `java`. There is no Maven, Gradle, JUnit,
-Docker, account or backend, and no dependency to download. JDK 21 or newer and
-Bash are enough.
+Docker, account or backend, and no dependency to download. JDK 21 or newer is
+enough. The runner itself is a Java source file, so Windows, macOS and Linux use
+the same logic.
 
 Built by [Wild Devs](https://wild-devs.net). Questions and feedback are welcome
 in the [Discord](https://discord.wild-devs.net).
+
+## Requirements
+
+- JDK 21 or newer
+- Bash on Linux/macOS, or `cmd` on Windows
+- Nothing else
 
 ## Quick start
 
 ```bash
 git clone https://git.wild-devs.net/WildDevs/wild-bug-hunt-java.git
 cd wild-bug-hunt-java
+```
+
+Linux and macOS:
+
+```bash
 ./scripts/bug-hunt.sh list
 ./scripts/bug-hunt.sh check 01-pagination-off-by-one
+```
+
+Windows:
+
+```bat
+scripts\bug-hunt.cmd list
+scripts\bug-hunt.cmd check 01-pagination-off-by-one
 ```
 
 Open `challenges/01-pagination-off-by-one/README.md` for the scenario, the
@@ -68,6 +87,9 @@ fix and a clear explanation.
 ./scripts/bug-hunt.sh share
 ```
 
+On Windows, replace `./scripts/bug-hunt.sh` with `scripts\bug-hunt.cmd`. The
+`.sh` wrapper only calls the Java runner; it contains no Bash logic.
+
 `check` compiles the challenge `src/` and `tests/` together with the shared test
 support into `.bug-hunt/build/<slug>` and runs the test class named in
 `challenge.json`. `result` writes `.bug-hunt/result.json`, `.bug-hunt/result.md`
@@ -90,6 +112,18 @@ anything.
 
 The nine challenge IDs and scenarios match the JavaScript and Python tracks.
 The Java ports are idiomatic implementations, not line-by-line translations.
+
+## Layout
+
+```text
+challenges/<slug>/src/     broken production code
+challenges/<slug>/tests/   visible tests, one test class per challenge
+challenges/<slug>/README.md
+shared/src/bughunt/        tiny test harness used by every challenge
+scripts/BugHunt.java       cross-platform runner
+scripts/bug-hunt.sh        Linux/macOS wrapper
+scripts/bug-hunt.cmd       Windows wrapper
+```
 
 ## How it works
 
