@@ -4,18 +4,18 @@ Neun kleine, absichtlich kaputte Java-Projekte für IT-Lernende. Jede Challenge
 enthält genau einen Bug und einen fehlschlagenden Test. Du reparierst den Code,
 bis die Tests grün sind.
 
-Das ist die Java-Variante der JavaScript- und Python-Tracks. Challenge-IDs,
-Level und Szenarien sind identisch.
+Das ist die Java-Variante der JavaScript- und Python-Tracks. Challenge-IDs und
+Szenarien sind identisch.
 
 ## Voraussetzungen
 
 - JDK 21 oder neuer
-- Bash
+- Bash unter Linux/macOS oder `cmd` unter Windows
 - Sonst nichts
 
 Kein Maven, Gradle, JUnit, Docker, Account oder Backend nötig. Die Tests nutzen
 einen kleinen lokalen Harness, damit ein frischer Checkout nur `javac` und
-`java` braucht.
+`java` braucht. Der Runner selbst ist eine Java-Quelldatei.
 
 ## Schnellstart
 
@@ -23,6 +23,9 @@ einen kleinen lokalen Harness, damit ein frischer Checkout nur `javac` und
 ./scripts/bug-hunt.sh list
 ./scripts/bug-hunt.sh check 01-pagination-off-by-one
 ```
+
+Unter Windows: `scripts\bug-hunt.cmd list` und
+`scripts\bug-hunt.cmd check 01-pagination-off-by-one`.
 
 Öffne `challenges/<slug>/README.de.md` für Szenario, erwartetes Verhalten und
 Hinweise. Die englische Fassung liegt in `README.md`.
@@ -39,6 +42,8 @@ Hinweise. Die englische Fassung liegt in `README.md`.
 ./scripts/bug-hunt.sh result
 ./scripts/bug-hunt.sh share
 ```
+
+Unter Windows `./scripts/bug-hunt.sh` durch `scripts\bug-hunt.cmd` ersetzen.
 
 `check` kompiliert `src/` und `tests/` der Challenge zusammen mit dem Test-Support
 nach `.bug-hunt/build/<slug>` und startet die Testklasse aus `challenge.json`.
@@ -85,4 +90,7 @@ später ergänzt werden, ohne den Challenge-Code zu ändern.
 
 ## Lizenz
 
-MIT
+[MIT](LICENSE). Siehe [LICENSE](LICENSE) für den vollständigen Text.
+
+Built by [Wild Devs](https://wild-devs.net).
+
