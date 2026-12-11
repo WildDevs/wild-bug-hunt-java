@@ -17,6 +17,8 @@ Usage:
   ./scripts/bug-hunt.sh test
   ./scripts/bug-hunt.sh validate
   ./scripts/bug-hunt.sh solution <slug>
+  ./scripts/bug-hunt.sh result
+  ./scripts/bug-hunt.sh share
 EOF
 }
 
@@ -115,6 +117,107 @@ command_test() {
   fi
 }
 
+run_all() {
+  TOTAL=0
+  FIXED=0
+  FAILED=0
+  declare -gA LEVEL_TOTAL=([easy]=0 [medium]=0 [hard]=0)
+  declare -gA LEVEL_FIXED=([easy]=0 [medium]=0 [hard]=0)
+  declare -gA STATUS=()
+  for dir in "$CHALLENGES"/*; do
+    [ -d "$dir" ] || continue
+    local slug level
+    slug="$(basename "$dir")"
+    level="$(metadata "$dir/challenge.json" level)"
+    TOTAL=$((TOTAL + 1))
+    LEVEL_TOTAL[$level]=$((LEVEL_TOTAL[$level] + 1))
+    if command_check "$slug" >/dev/null 2>&1; then
+      FIXED=$((FIXED + 1))
+      LEVEL_FIXED[$level]=$((LEVEL_FIXED[$level] + 1))
+      STATUS[$slug]="passed"
+    else
+      FAILED=$((FAILED + 1))
+      STATUS[$slug]="failed"
+    fi
+  done
+}
+
+command_result() {
+  run_all
+  local out="$ROOT/.bug-hunt"
+  mkdir -p "$out"
+  local generated
+  generated="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  {
+    printf '{\n'
+    printf '  "schemaVersion": 1,\n'
+    printf '  "product": "Wild Bug Hunt",\n'
+    printf '  "generatedAt": "%s",\n' "$generated"
+    printf '  "totals": {"challenges": %d, "fixed": %d, "failed": %d, "notStarted": 0, "hintsUsed": 0},\n' "$TOTAL" "$FIXED" "$FAILED"
+    printf '  "levels": {\n'
+    printf '    "easy": {"fixed": %d, "total": %d},\n' "${LEVEL_FIXED[easy]}" "${LEVEL_TOTAL[easy]}"
+    printf '    "medium": {"fixed": %d, "total": %d},\n' "${LEVEL_FIXED[medium]}" "${LEVEL_TOTAL[medium]}"
+    printf '    "hard": {"fixed": %d, "total": %d}\n' "${LEVEL_FIXED[hard]}" "${LEVEL_TOTAL[hard]}"
+    printf '  },\n  "challenges": [\n'
+    local first=1
+    for dir in "$CHALLENGES"/*; do
+      [ -d "$dir" ] || continue
+      local slug title level
+      slug="$(basename "$dir")"
+      title="$(metadata "$dir/challenge.json" title)"
+      level="$(metadata "$dir/challenge.json" level)"
+      [ "$first" -eq 1 ] || printf ',\n'
+      first=0
+      printf '    {"id": "%s", "title": "%s", "level": "%s", "status": "%s", "hintsUsed": 0, "attempts": 0, "elapsedMs": null}' \
+        "$slug" "$title" "$level" "${STATUS[$slug]}"
+    done
+    printf '\n  ]\n}\n'
+  } >"$out/result.json"
+
+  {
+    printf '# Wild Bug Hunt: Java\n\n'
+    printf '%d/%d fixed\n\n' "$FIXED" "$TOTAL"
+    printf 'Easy %d/%d · Medium %d/%d · Hard %d/%d\n\n' \
+      "${LEVEL_FIXED[easy]}" "${LEVEL_TOTAL[easy]}" \
+      "${LEVEL_FIXED[medium]}" "${LEVEL_TOTAL[medium]}" \
+      "${LEVEL_FIXED[hard]}" "${LEVEL_TOTAL[hard]}"
+    printf '| Challenge | Level | Status |\n| --- | --- | --- |\n'
+    for dir in "$CHALLENGES"/*; do
+      [ -d "$dir" ] || continue
+      local slug title level
+      slug="$(basename "$dir")"
+      title="$(metadata "$dir/challenge.json" title)"
+      level="$(metadata "$dir/challenge.json" level)"
+      printf '| %s | %s | %s |\n' "$title" "$level" "${STATUS[$slug]}"
+    done
+  } >"$out/result.md"
+
+  {
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="176" viewBox="0 0 640 176" role="img" aria-label="Wild Bug Hunt: %d/%d fixed">\n' "$FIXED" "$TOTAL"
+    printf '  <rect width="640" height="176" rx="14" fill="#0b0b0d"/>\n'
+    printf '  <rect x="24" y="24" width="592" height="128" rx="10" fill="#111114" stroke="#2a2a31"/>\n'
+    printf '  <text x="48" y="60" fill="#f4512b" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="2">WILD BUG HUNT</text>\n'
+    printf '  <text x="48" y="106" fill="#f5f5f5" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700">%d/%d fixed</text>\n' "$FIXED" "$TOTAL"
+    printf '  <text x="48" y="128" fill="#a4a4ad" font-family="Arial, Helvetica, sans-serif" font-size="13">Easy %d/%d · Medium %d/%d · Hard %d/%d</text>\n' \
+      "${LEVEL_FIXED[easy]}" "${LEVEL_TOTAL[easy]}" "${LEVEL_FIXED[medium]}" "${LEVEL_TOTAL[medium]}" "${LEVEL_FIXED[hard]}" "${LEVEL_TOTAL[hard]}"
+    printf '</svg>\n'
+  } >"$out/result.svg"
+
+  printf '\nResult written:\n\n'
+  printf '  .bug-hunt/result.json\n  .bug-hunt/result.md\n  .bug-hunt/result.svg\n\n'
+  printf '%d/%d fixed.\n' "$FIXED" "$TOTAL"
+}
+
+command_share() {
+  run_all
+  printf '\nWild Bug Hunt\n'
+  printf '%d/%d fixed\n' "$FIXED" "$TOTAL"
+  printf 'Easy %d/%d · Medium %d/%d · Hard %d/%d\n' \
+    "${LEVEL_FIXED[easy]}" "${LEVEL_TOTAL[easy]}" \
+    "${LEVEL_FIXED[medium]}" "${LEVEL_TOTAL[medium]}" \
+    "${LEVEL_FIXED[hard]}" "${LEVEL_TOTAL[hard]}"
+}
+
 command_validate() {
   local problems=0 total=0
   declare -A counts=([easy]=0 [medium]=0 [hard]=0)
@@ -198,6 +301,8 @@ case "$command" in
   test) command_test ;;
   validate) command_validate ;;
   solution) command_solution "$@" ;;
+  result) command_result ;;
+  share) command_share ;;
   help|-h|--help) usage ;;
   *) usage; exit 2 ;;
 esac

@@ -36,6 +36,8 @@ Hinweise. Die englische Fassung liegt in `README.md`.
 ./scripts/bug-hunt.sh test
 ./scripts/bug-hunt.sh validate
 ./scripts/bug-hunt.sh solution <slug>
+./scripts/bug-hunt.sh result
+./scripts/bug-hunt.sh share
 ```
 
 `check` kompiliert `src/` und `tests/` der Challenge zusammen mit dem Test-Support

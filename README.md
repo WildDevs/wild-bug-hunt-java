@@ -35,6 +35,8 @@ hints. German translations are in `README.de.md`.
 ./scripts/bug-hunt.sh test
 ./scripts/bug-hunt.sh validate
 ./scripts/bug-hunt.sh solution <slug>
+./scripts/bug-hunt.sh result
+./scripts/bug-hunt.sh share
 ```
 
 `check` compiles the challenge's `src/` and `tests/` together with the shared
