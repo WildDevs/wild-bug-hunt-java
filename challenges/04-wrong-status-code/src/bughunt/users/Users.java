@@ -17,7 +17,7 @@ public final class Users {
 
     public static int statusForError(Throwable error) {
         if (error instanceof ValidationException) {
-            return 500;
+            return 400;
         }
         return 500;
     }

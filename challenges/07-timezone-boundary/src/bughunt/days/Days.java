@@ -1,7 +1,7 @@
 package bughunt.days;
 
 import java.time.Instant;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +11,7 @@ public final class Days {
     }
 
     public static String dayKey(Instant instant, String timeZone) {
-        return instant.atZone(ZoneOffset.UTC).toLocalDate().toString();
+        return instant.atZone(ZoneId.of(timeZone)).toLocalDate().toString();
     }
 
     public static Map<String, List<Instant>> groupByDay(List<Instant> instants, String timeZone) {

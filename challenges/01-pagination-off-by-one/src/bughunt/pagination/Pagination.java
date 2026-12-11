@@ -10,7 +10,7 @@ public final class Pagination {
         int safePage = Math.max(1, page);
         int safeSize = Math.max(1, pageSize);
         int start = (safePage - 1) * safeSize;
-        int end = Math.min(start + safeSize - 1, items.size());
+        int end = Math.min(start + safeSize, items.size());
 
         if (start >= items.size()) {
             return List.of();

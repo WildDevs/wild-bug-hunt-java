@@ -12,7 +12,9 @@ public final class PaymentService {
 
         for (int attempt = 0; attempt < attempts; attempt++) {
             try {
-                return gateway.charge(Map.of("amount", order.amount()));
+                return gateway.charge(Map.of(
+                        "amount", order.amount(),
+                        "idempotency_key", order.idempotencyKey()));
             } catch (GatewayTimeout error) {
                 lastError = error;
             }

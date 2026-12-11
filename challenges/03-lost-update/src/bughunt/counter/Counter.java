@@ -8,7 +8,11 @@ public final class Counter {
     }
 
     public void increment() {
-        int current = store.read();
-        store.write(current + 1);
+        while (true) {
+            int current = store.read();
+            if (store.compareAndSet(current, current + 1)) {
+                return;
+            }
+        }
     }
 }

@@ -8,13 +8,19 @@ public final class TransferService {
         int source = store.balance(sourceId);
         int target = store.balance(targetId);
 
-        store.setBalance(sourceId, source - amount);
+        try {
+            store.setBalance(sourceId, source - amount);
 
-        if (amount > 1000) {
-            throw new IllegalArgumentException("transfer limit exceeded");
+            if (amount > 1000) {
+                throw new IllegalArgumentException("transfer limit exceeded");
+            }
+
+            store.setBalance(targetId, target + amount);
+            return new Transfer(sourceId, targetId, amount);
+        } catch (RuntimeException error) {
+            store.setBalance(sourceId, source);
+            store.setBalance(targetId, target);
+            throw error;
         }
-
-        store.setBalance(targetId, target + amount);
-        return new Transfer(sourceId, targetId, amount);
     }
 }
