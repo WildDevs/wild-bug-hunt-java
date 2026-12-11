@@ -7,6 +7,8 @@ bis die Tests grün sind.
 Das ist die Java-Variante der JavaScript- und Python-Tracks. Challenge-IDs und
 Szenarien sind identisch.
 
+Alle Sprach-Tracks stehen im [Wild-Bug-Hunt-Hub](https://git.wild-devs.net/WildDevs/wild-bug-hunt).
+
 ## Voraussetzungen
 
 - JDK 21 oder neuer
@@ -53,10 +55,10 @@ nach `.bug-hunt/build/<slug>` und startet die Testklasse aus `challenge.json`.
 | Level | Challenge |
 | --- | --- |
 | easy | 01-pagination-off-by-one |
-| easy | 02-cache-race |
-| easy | 03-lost-update |
-| medium | 04-wrong-status-code |
-| medium | 05-duplicate-slug |
+| medium | 02-cache-race |
+| hard | 03-lost-update |
+| easy | 04-wrong-status-code |
+| easy | 05-duplicate-slug |
 | medium | 06-retry-duplicate |
 | medium | 07-timezone-boundary |
 | hard | 08-partial-transaction |
