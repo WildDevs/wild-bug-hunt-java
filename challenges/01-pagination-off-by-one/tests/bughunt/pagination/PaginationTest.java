@@ -17,7 +17,7 @@ public final class PaginationTest {
 
     private static void returnsTheRequestedPage() {
         List<Integer> items = List.of(1, 2, 3, 4, 5, 6, 7);
-        TestSupport.equal(List.of(3, 4, 5), Pagination.paginate(items, 2, 3), "page two has three items");
+        TestSupport.equal(List.of(4, 5, 6), Pagination.paginate(items, 2, 3), "page two has three items");
     }
 
     private static void returnsAShortLastPage() {
