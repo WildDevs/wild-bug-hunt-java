@@ -1,0 +1,9 @@
+{
+  "id": "03-lost-update",
+  "title": "The counter loses updates",
+  "level": "easy",
+  "time": "20-40 min",
+  "concepts": ["lost update", "optimistic locking", "compare-and-set", "concurrency"],
+  "bugClass": "concurrency",
+  "testClass": "bughunt.counter.CounterTest"
+}

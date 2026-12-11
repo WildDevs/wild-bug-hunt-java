@@ -1,0 +1,9 @@
+{
+  "id": "07-timezone-boundary",
+  "title": "The report is one day late",
+  "level": "hard",
+  "time": "45-90 min",
+  "concepts": ["time zones", "date boundaries", "instant", "zoned date time"],
+  "bugClass": "time",
+  "testClass": "bughunt.days.DaysTest"
+}
